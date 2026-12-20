@@ -1,0 +1,71 @@
+# The architecture tables of hubterm. The checks are in tests/prumo (R01, R02, R03, R06).
+package = "hubterm"
+pure = [
+    "__future__", "abc", "asyncio", "base64", "collections", "contextlib", "dataclasses",
+    "datetime", "enum", "functools", "hashlib", "inspect", "itertools", "json", "logging",
+    "os", "re", "secrets", "shlex", "stat", "struct", "sys", "time", "types", "typing",
+    "urllib.parse",
+]
+
+# External dependency -> the one module that imports it.
+[owners]
+argparse = "cli"
+asyncssh = "ssh_listen"
+getpass = "config"
+shutil = "local_console"
+signal = "local_console"
+termios = "local_console"
+tty = "local_console"
+
+# Module -> the internal modules it imports. "__init__" is the package itself.
+[imports]
+"__init__" = ["connection", "server", "terminal"]
+cli = ["__init__", "config", "connection", "local_console", "session", "ssh_listen"]
+config = []
+connection = ["protocol", "websocket"]
+local_console = []
+protocol = []
+server = ["connection", "terminal"]
+session = []
+sftp_bridge = []
+ssh_listen = ["sftp_bridge", "ssh_terminal"]
+ssh_terminal = ["connection"]
+terminal = ["connection"]
+websocket = []
+
+# The sister package: its submodules, and which hubterm module imports which.
+[packages.hubclient]
+modules = ["auth", "contents", "http", "transport"]
+
+[packages.hubclient.users]
+cli = ["transport"]
+connection = ["auth"]
+server = ["auth", "http", "transport"]
+sftp_bridge = ["contents"]
+websocket = ["http", "transport"]
+
+# Name -> the modules that may use it. An empty row forbids the name.
+[restricted]
+"os.system" = []
+"os.fork" = []
+"os.popen" = []
+"os.exec*" = []
+"os.spawn*" = []
+"os.environ" = ["config"]
+"os.getenv" = ["config"]
+"os.putenv" = ["config"]
+"os.unsetenv" = ["config"]
+"os.read" = ["local_console"]
+"os.write" = ["local_console"]
+"sys.stdin" = ["local_console"]
+"sys.stdin.readline" = ["config", "local_console"]
+"sys.stdin.isatty" = ["config", "local_console"]
+"asyncssh.listen" = ["ssh_listen"]
+# Event loop calls. The transport ones belong to hubclient.transport: no hubterm module.
+"*.open_connection" = []
+"*.start_tls" = []
+"*.create_connection" = []
+"*.add_reader" = ["local_console"]
+"*.remove_reader" = ["local_console"]
+"*.add_signal_handler" = ["local_console"]
+"*.remove_signal_handler" = ["local_console"]

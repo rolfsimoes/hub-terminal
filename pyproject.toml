@@ -1,0 +1,81 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hub-terminal"
+version = "0.1.0"
+description = "Asynchronous Python interface to an existing Jupyter terminal session"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["hub-client>=0.1.0,<0.2"]
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Rolf Simoes", email = "rolfsimoes@gmail.com" }]
+keywords = ["jupyter", "terminal", "terminado", "websocket", "ssh", "asyncio", "cli"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Framework :: AsyncIO",
+    "Intended Audience :: Developers",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: System :: Shells",
+    "Topic :: Terminals",
+]
+
+[project.urls]
+Homepage = "https://github.com/rolfsimoes/hub-terminal"
+Repository = "https://github.com/rolfsimoes/hub-terminal"
+Issues = "https://github.com/rolfsimoes/hub-terminal/issues"
+
+[project.scripts]
+hubterm = "hubterm.cli:main"
+
+[project.optional-dependencies]
+test = [
+    "pytest",
+    "pytest-asyncio>=0.24",
+    "pytest-cov",
+    "pytest-timeout",
+    "aiohttp",
+    "trustme",
+    "asyncssh",
+    "ruff",
+]
+ssh = [
+    "asyncssh",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = [
+    "--strict-markers",
+    "--strict-config",
+    "--timeout=10",
+]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "unit: isolated hubterm tests",
+    "integration: loopback integration tests",
+]
+
+[tool.setuptools.packages.find]
+include = ["hubterm*"]
+
+[tool.commit-check]
+# run by the global commit-check before a commit block is given
+command = "python3 -m pytest -m unit -q -p no:cacheprovider"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["build", "dist", "*.egg-info"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
